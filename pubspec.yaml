@@ -47,9 +47,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   get:
   google_ml_kit:
-  firebase_core:
-  firebase_ml_model_downloader:
-  firebase_auth:
+
   image_picker:
   image:
   google_fonts:

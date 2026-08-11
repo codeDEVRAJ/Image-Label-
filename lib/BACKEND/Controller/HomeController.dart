@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:google_ml_kit/google_ml_kit.dart';
 
 class HomeController extends GetxController {
   final ImagePicker imagePicker = ImagePicker();
@@ -11,6 +12,9 @@ class HomeController extends GetxController {
   RxString imagePath = "".obs;
   RxBool photoUpload = false.obs;
   Rx<File?> imageFile = Rx<File?>(null);
+  RxList<ImageLabel> labels =<ImageLabel>[].obs;
+  RxBool imageLabelChecking = false.obs;
+
 
   Future<void> getImageByCamera(ImageSource source) async {
     try {
@@ -25,4 +29,32 @@ class HomeController extends GetxController {
       debugPrint("Camera error: $e");
     }
   }
+
+
+  Future<void> getLable(File image) async {
+    imageLabelChecking.value = true;
+
+    try {
+      final InputImage inputImage =
+      InputImage.fromFilePath(image.path);
+
+      final ImageLabeler imageLabeler = ImageLabeler(
+        options: ImageLabelerOptions(),
+      );
+
+      final List<ImageLabel> result =
+      await imageLabeler.processImage(inputImage);
+
+      labels.value = result;
+
+      await imageLabeler.close();
+
+      imageLabelChecking.value = false;
+    } catch (e) {
+      debugPrint("Labeling error: $e");
+      imageLabelChecking.value = false;
+    }
+  }
+
+
 }
