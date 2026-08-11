@@ -1,9 +1,295 @@
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:imagelable/FRONTEND/screen/widget/togglebutton.dart';
+import 'package:imagelable/Theme/AppPallete.dart';
+import 'package:get/get.dart';
+import '../../BACKEND/Controller/HomeController.dart';
 class Home extends StatelessWidget {
-  const Home({super.key});
+   Home({super.key});
+  final HomeController homeController = Get.put(HomeController());
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    double width = MediaQuery.of(context).size.width;
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Image Label" ,softWrap: true , style: GoogleFonts.inter(fontWeight: FontWeight.bold , fontSize: width*0.06 , color: AppPallete.textPrimary),) ,
+            SizedBox(height: width*0.002,) ,
+            Text("Explore what an ML model sees" , style: GoogleFonts.poppins(fontSize: width*0.03 , fontWeight: FontWeight.w600 , color: AppPallete.textSecondary),) ,
+
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding:  EdgeInsets.all(width*0.02),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(height: width*0.04,),
+              Obx(
+                ()=> SizedBox(height: width,
+                width: width,
+                  child: Padding(
+                    padding:  EdgeInsets.symmetric(horizontal: width*0.01, vertical: width*0.05),
+                    child: Card(
+                      elevation: width*0.03,
+                      color: AppPallete.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(width*0.065) ,
+                      ),
+                      shadowColor: AppPallete.textHint.withOpacity(0.2),
+                      child:               homeController.imageFile.value != null ?
+                      ClipRRect(
+                        borderRadius: BorderRadiusGeometry.circular(width*0.065),
+                        child: Image.file(homeController.imageFile.value! ,     fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,),
+                      ):
+                      Column(crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+
+
+                          Padding(
+                            padding:  EdgeInsets.only(top: width*0.2 , bottom: width*0.03),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: AppPallete.primarySoft  ,
+                                borderRadius: BorderRadiusGeometry.circular(width*0.06) ,
+                                boxShadow: [BoxShadow(
+                                  color: AppPallete.white.withOpacity(0.2) ,
+                                  blurRadius: width*0.02 ,
+                                  offset: Offset(0.2, 0.2)
+                                ) ,
+                                ] ,
+                              ),
+                              child: Padding(
+                                padding:  EdgeInsets.all(width*0.06),
+                                child: Icon(Icons.image_search_outlined , size: width*0.08, color: AppPallete.primary,),
+                              ),
+                            ),
+                          )   ,
+
+                          SizedBox(height: width*0.06,),
+                          Text("Choose an image to analyze" , softWrap: true, overflow: TextOverflow.ellipsis  , maxLines: 2,style: GoogleFonts.sora(color: AppPallete.textPrimary.withOpacity(0.95) , fontWeight: FontWeight.w600 , fontSize: width*0.035),) ,
+                          SizedBox(height: width*0.04,) ,
+                          Text("The ML model will identify objects in your image" ,  softWrap: true, overflow: TextOverflow.ellipsis  , maxLines: 2 ,style: GoogleFonts.sora(color: AppPallete.textSecondary , fontSize: width*0.03 , fontWeight: FontWeight.w500 ),) ,
+                          SizedBox(height: width*0.2,)
+
+
+
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ) ,
+              Row(
+               mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Obx(
+                  ()=> Togglebutton(
+                        onPressed: ()async{
+                          homeController.buttonPressed.value = 1;
+                          await homeController.getImageByCamera(ImageSource.camera);
+                        },
+                        iconSize: width*0.045,
+                        textSize: width*0.04,
+                        height: width*0.15,
+                        wid: width*0.42,
+                        backColor:  homeController.buttonPressed.value ==1 ? AppPallete.transparent : AppPallete.white,
+                        gradient: homeController.buttonPressed.value ==1 ? AppPallete.primaryGradient : null,
+                        iconData: Icons.camera_enhance_outlined,
+                        title: "Take Photo",
+                        iconColor:  homeController.buttonPressed.value ==1 ? AppPallete.white : AppPallete.primaryDark,
+                        textColor: homeController.buttonPressed.value ==1 ? AppPallete.white : AppPallete.primaryDark),
+                  ) ,
+                  Obx(
+                        ()=> Togglebutton(
+                        onPressed: ()async{
+                          homeController.buttonPressed.value = 2;
+                          await homeController.getImageByCamera(ImageSource.gallery);
+                        },
+                        iconSize: width*0.045,
+                        textSize: width*0.04,
+                        height: width*0.15,
+                        wid: width*0.42,
+                        backColor:  homeController.buttonPressed.value ==2? AppPallete.transparent : AppPallete.white,
+                        gradient: homeController.buttonPressed.value ==2 ? AppPallete.primaryGradient : null,
+                        iconData: Icons.file_open_outlined,
+                        title: "Gallery",
+                        iconColor:  homeController.buttonPressed.value ==2? AppPallete.white : AppPallete.primaryDark,
+                        textColor: homeController.buttonPressed.value ==2? AppPallete.white : AppPallete.primaryDark),
+                  )
+                ],
+              ) ,
+
+            Togglebutton(
+                    onPressed: (){
+                    },
+                    iconSize: width*0.06,
+                    textSize: width*0.04,
+                    height: width*0.15,
+                    wid: width,
+                    backColor: AppPallete.transparent,
+                    gradient: AppPallete.primaryGradient ,
+                    iconData: Icons.insert_emoticon_rounded,
+                    title: "Analyze Image",
+                    iconColor: AppPallete.warning,
+                    textColor: AppPallete.white ),
+              SizedBox(height: width*0.02,) ,
+              SizedBox(
+                width: width,
+                child: Card(
+                  elevation: width*0.02,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadiusGeometry.circular(width*0.03)
+                  ),
+                  shadowColor: AppPallete.textHint.withOpacity(0.2),
+                  color: AppPallete.white,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding:  EdgeInsets.symmetric(horizontal: width*0.02 , vertical: width*0.03),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(Icons.check_box , size: width*0.06, color: AppPallete.primary),
+                            SizedBox(width: width*0.01,) ,
+                            Text("Model Predictions" , style: GoogleFonts.sora(fontSize: width*0.06, fontWeight: FontWeight.w600 , color: AppPallete.textPrimary),) ,
+                            Spacer() ,
+                            Container(
+                              decoration: BoxDecoration(
+                                color: AppPallete.textSecondary.withOpacity(0.2) ,
+                                borderRadius: BorderRadiusGeometry.circular(width*0.03) ,
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.all(width*0.01) ,
+                                child: Text("5 labels" ,style: TextStyle(color: AppPallete.textSecondary ,
+                                  fontWeight: FontWeight.w500 , fontSize: width*0.03),),),
+                            )
+                          ],
+                        ),
+                      ),
+                      Divider(thickness: width*0.0013 ,color: AppPallete.textSecondary.withOpacity(0.6),endIndent: width*0.02, indent: width*0.02,) ,
+                      ListView.builder(
+                          itemCount: 3,
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemBuilder: (context , index){
+                        return Padding(
+                          padding:  EdgeInsets.all(width*0.04),
+                          child: Column(
+                            children :[
+                              Row(
+                                children: [
+                                  Text("Cat" ,style: TextStyle(color: AppPallete.textSecondary , fontSize: width*0.035 , fontWeight: FontWeight.w600),)  ,
+                                  Spacer(),
+                                  Text("94.2%" , style: TextStyle(color: AppPallete.primaryDark , fontWeight: FontWeight.bold , fontSize: width*0.04),) ,
+
+                                ],
+                              ),
+                              ShaderMask(
+                               shaderCallback : (Rect bounds){
+                              return LinearGradient(colors: [
+                                AppPallete.primary,
+                                AppPallete.secondary,
+                              ]).createShader(bounds);
+                            },
+                                 child:
+                                 LinearProgressIndicator(
+                                   color: AppPallete.primaryLight,
+                                   value: 94.2,
+                                   valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                            ),
+                                   backgroundColor: AppPallete.textSecondary,
+
+                                 )
+
+                              )
+                            ]
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: width*0.02,),
+              SizedBox(
+                  width: width,
+                  child: Card(elevation: width*0.02,
+                  color: AppPallete.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.circular(width*0.04) ,
+                    ),
+                    shadowColor: AppPallete.white,
+                    child: Padding(
+                      padding:  EdgeInsets.all(width*0.04),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("How it works" , style: GoogleFonts.poppins(color: AppPallete.textPrimary.withOpacity(0.95) , fontSize: width*0.03 , fontWeight: FontWeight.w600),) ,
+                          SizedBox(height: width*0.02,) ,
+                          Row(
+                            children: [
+                              Padding(
+                                padding:  EdgeInsets.all(width*0.02),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppPallete.textSecondary.withOpacity(0.2) ,
+                                    borderRadius: BorderRadiusGeometry.circular(width*0.03) ,
+                                  ),
+                                  child: Padding(padding: EdgeInsets.all(width*0.02) , child: Text("Image" , style: TextStyle(color: AppPallete.textSecondary , fontWeight: FontWeight.w500 , fontSize: width*0.03),),),
+
+                                ),
+                              ),
+                              SizedBox(width: width*0.03,) ,
+                              Text("->" , style: TextStyle(color: AppPallete.textSecondary  , fontSize: width*0.04 , fontWeight: FontWeight.w600),) ,
+                              Padding(
+                                padding:  EdgeInsets.all(width*0.02),
+                                child: Container(
+                                    decoration: BoxDecoration(
+                                      color: AppPallete.textSecondary.withOpacity(0.2) ,
+                                      borderRadius: BorderRadiusGeometry.circular(width*0.03) ,
+                                    ),
+                                    child: Padding(padding: EdgeInsets.all(width*0.02) , child: Text("ML Model" , style: TextStyle(color: AppPallete.primaryLight , fontWeight: FontWeight.w500 , fontSize: width*0.03),),),
+
+                                ),
+                              ),
+                              SizedBox(width: width*0.03,) ,
+                              Text("->" , style: TextStyle(color: AppPallete.textSecondary  , fontSize: width*0.04 , fontWeight: FontWeight.w600),) ,
+                              Padding(
+                                padding:  EdgeInsets.all(width*0.02),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppPallete.textSecondary.withOpacity(0.2) ,
+                                    borderRadius: BorderRadiusGeometry.circular(width*0.03) ,
+                                  ),
+                                  child: Padding(padding: EdgeInsets.all(width*0.02) , child: Text("Prediction" , style: TextStyle(color: AppPallete.textSecondary , fontWeight: FontWeight.w500 , fontSize: width*0.03),),),
+
+                                ),
+                              ),
+                              SizedBox(width: width*0.03,) ,
+                            ],
+                          ),
+                          Text("The model analyzes the image and returns labels with confidence scores." , overflow: TextOverflow.ellipsis , softWrap: true , maxLines: 3 , style: TextStyle(color: AppPallete.textSecondary , fontWeight: FontWeight.w500 , fontSize: width*0.03 ),) ,
+                        ],
+                      ),
+                    ),
+                  ))
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

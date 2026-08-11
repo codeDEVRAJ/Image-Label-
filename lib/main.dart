@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:imagelable/Route/RouteName.dart';
 import 'package:get/get.dart';
+import 'package:imagelable/Theme/AppPallete.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:imagelable/Theme/AppTheme.dart';
 void main()async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -16,11 +19,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Image Label',
-      theme: ThemeData(
-
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: AppTheme.lightThemeMode,
       initialRoute: RouteName.HomePage,
       getPages: RouteName.routes,
     );
