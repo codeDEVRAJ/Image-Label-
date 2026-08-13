@@ -60,8 +60,8 @@ class Home extends StatelessWidget {
                             homeController.imageFile.value = null;
                           },
                               iconSize: width*0.025,
-                              textSize: width*0.025,
-                              height: width*0.06,
+                              textSize: width*0.02,
+                              height: width*0.065,
                               wid: width*0.3,
                               backColor: AppPallete.textHint.withOpacity(0.3),
                               iconData: Icons.delete_outline_sharp,
@@ -119,7 +119,7 @@ class Home extends StatelessWidget {
                           await homeController.getImageByCamera(ImageSource.camera);
                         },
                         iconSize: width*0.045,
-                        textSize: width*0.04,
+                        textSize: width*0.035,
                         height: width*0.15,
                         wid: width*0.42,
                         backColor:  homeController.buttonPressed.value ==1 ? AppPallete.transparent : AppPallete.white,
